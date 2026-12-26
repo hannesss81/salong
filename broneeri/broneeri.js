@@ -205,7 +205,7 @@
       ]);
       var ul = el('ul', { class: 'bk-service-list' });
       items.forEach(function (s) {
-        var desc = (s.description || '').trim();
+        var desc = (s.description || '').trim().split(/\n\s*\n/, 1)[0];
         if (desc.length > 110) desc = desc.slice(0, 105).replace(/\s+\S*$/, '') + '…';
         ul.appendChild(el('li', {}, [el('button', {
           type: 'button', class: 'bk-service', 'data-id': s.id,

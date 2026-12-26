@@ -402,6 +402,7 @@ h1, h2, h3, h4 { line-height: 1.2; }
   color: var(--accent-strong);
 }
 .service-desc {
+  white-space: pre-line;
   font-size: 0.85rem;
   line-height: 1.5;
   margin: 0;
