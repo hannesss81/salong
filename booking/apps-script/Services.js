@@ -3,7 +3,7 @@ var BUNDLED_SERVICES = {
  "naopuhastus": {
   "id": "naopuhastus",
   "name": "Näopuhastus",
-  "duration": 60,
+  "duration": 75,
   "price": 45
  },
  "naopuhastus-koos-massaaziga": {
@@ -36,6 +36,12 @@ var BUNDLED_SERVICES = {
   "duration": 75,
   "price": 75
  },
+ "secrets-de-sothys": {
+  "id": "secrets-de-sothys",
+  "name": "Secrets de Sothys™ Excellence näohooldus",
+  "duration": 90,
+  "price": 180
+ },
  "sothys-hydra": {
   "id": "sothys-hydra",
   "name": "Sothys HYDRA 4Ha niisutav intensiivhooldus",
@@ -59,12 +65,6 @@ var BUNDLED_SERVICES = {
   "name": "Kirgastav profihooldus",
   "duration": 90,
   "price": 90
- },
- "erihooldus-probleemsele-nahale": {
-  "id": "erihooldus-probleemsele-nahale",
-  "name": "Erihooldus probleemsele nahale",
-  "duration": 60,
-  "price": 60
  },
  "rahustav-erihooldus-tundlikule-nahale": {
   "id": "rahustav-erihooldus-tundlikule-nahale",
@@ -231,7 +231,7 @@ var BUNDLED_SERVICES = {
  "jalad": {
   "id": "jalad",
   "name": "Jalad",
-  "duration": 30,
+  "duration": 45,
   "price": 40
  },
  "saared": {

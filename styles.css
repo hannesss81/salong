@@ -703,6 +703,9 @@ h1, h2, h3, h4 { line-height: 1.2; }
   padding: 2rem 1rem;
 }
 .booking-cta-box .cta { font-size: 1.05rem; padding: 0.95rem 2.25rem; }
+@media (max-width: 460px) {
+  .cta[href^="mailto:"] { padding-inline: 1rem; overflow-wrap: anywhere; }
+}
 .booking-alt { margin-top: 1rem; color: var(--text-muted); font-size: 0.95rem; }
 
 /* Entrance note styling */

@@ -153,17 +153,18 @@ function initRevealAnimations() {
 
 /**
  * Before online booking opens, the "Broneeri aeg" buttons scroll to the booking section, which
- * points to phone and WhatsApp instead of the booking page.
+ * offers phone, WhatsApp and e-mail instead of the booking page.
  */
 function applyBookingState(){
   if (!(window.PARGI_BOOKING && window.PARGI_BOOKING.bookingOpen === false)) return;
   document.querySelectorAll('a[href="/broneeri/"]').forEach(a => { a.setAttribute('href', '#broneerimine'); });
   const intro = document.querySelector('#broneerimine .intro');
-  if (intro) intro.textContent = 'Veebibroneerimine avatakse peagi. Seni broneeri aeg telefoni või WhatsAppi teel.';
+  if (intro) intro.textContent = 'Veebibroneerimine avatakse peagi. Seni saad aja kokku leppida telefoni, WhatsAppi või e-posti teel.';
   const box = document.querySelector('#broneerimine .booking-cta-box');
   if (box) {
     box.innerHTML = '<div class="hero-actions"><a class="cta accent" href="tel:+37255697525">Helista 5569 7525</a>' +
-      '<a class="cta outline whatsapp" href="https://wa.me/37255697525" rel="noopener" target="_blank">WhatsApp</a></div>';
+      '<a class="cta outline whatsapp" href="https://wa.me/37255697525" rel="noopener" target="_blank">WhatsApp</a>' +
+      '<a class="cta outline" href="mailto:info@pargiilustuudio.eu?subject=Broneeringusoov">info@pargiilustuudio.eu</a></div>';
   }
 }
 

@@ -84,7 +84,7 @@ test('book: creates the calendar event and e-mails customer and owner', () => {
   assert.equal(r.booking.serviceName, 'Näopuhastus');
   const ev = gas.calendar.api.Events.get('primary', r.booking.id);
   assert.equal(Date.parse(ev.start.dateTime), start);
-  assert.equal(Date.parse(ev.end.dateTime), start + 60 * 60000);
+  assert.equal(Date.parse(ev.end.dateTime), start + 75 * 60000);
   assert.match(ev.summary, /Mari Maasikas/);
   assert.match(ev.summary, /Näopuhastus/);
   assert.match(ev.description, /5555 1234/);
@@ -107,9 +107,9 @@ test('book: the same slot or one inside the 15 min gap is refused', () => {
   assert.equal(book(gas, L('2026-11-03', '10:00')).ok, true);
   const again = book(gas, L('2026-11-03', '10:00'), { email: 'teine@example.com', phone: '5000 0000' });
   assert.deepEqual([again.ok, again.error], [false, 'slot_taken']);
-  const tooClose = book(gas, L('2026-11-03', '11:00'), { email: 'teine@example.com', phone: '5000 0000' });
+  const tooClose = book(gas, L('2026-11-03', '11:15'), { email: 'teine@example.com', phone: '5000 0000' });
   assert.equal(tooClose.error, 'slot_taken');
-  assert.equal(book(gas, L('2026-11-03', '11:15'), { email: 'teine@example.com', phone: '5000 0000' }).ok, true);
+  assert.equal(book(gas, L('2026-11-03', '11:30'), { email: 'teine@example.com', phone: '5000 0000' }).ok, true);
 });
 
 test('book: refuses past, off-grid, closed-day and too-soon starts', () => {

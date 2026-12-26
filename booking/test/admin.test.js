@@ -170,7 +170,7 @@ test('overview lists bookings, her own events and all-day blocks for 8 weeks', (
   assert.equal(thu.bookings.length, 1);
   assert.deepEqual(
     [thu.bookings[0].time, thu.bookings[0].end, thu.bookings[0].service, thu.bookings[0].name, thu.bookings[0].phone, thu.bookings[0].pending],
-    ['10:00', '11:00', 'Näopuhastus', 'Mari Maasikas', '+37255551234', true]);
+    ['10:00', '11:15', 'Näopuhastus', 'Mari Maasikas', '+37255551234', true]);
   assert.deepEqual(thu.other, [{ time: '12:00', end: '13:00', summary: 'Hambaarst' }]);
   assert.deepEqual(thu.allDay, []);
   assert.deepEqual(ov.days.find(d => d.date === '2026-11-06').allDay, ['Puhkus']);
@@ -309,14 +309,14 @@ test('her own appointment: the service sets the duration, it blocks time with th
   const ev = gas.calendar.api.Events.get('primary', r.event.id);
   assert.equal(ev.summary, 'Mari · Näopuhastus');
   assert.equal(Date.parse(ev.start.dateTime), L('2026-11-05', '10:00'));
-  assert.equal(Date.parse(ev.end.dateTime), L('2026-11-05', '11:00'));
+  assert.equal(Date.parse(ev.end.dateTime), L('2026-11-05', '11:15'));
   const free = freeTimes(gas, '2026-11-05', 30);
-  assert.ok(!free.includes('09:30') && !free.includes('11:00'), 'the 15-minute gap applies');
-  assert.ok(free.includes('11:15'));
+  assert.ok(!free.includes('09:30') && !free.includes('11:15'), 'the 15-minute gap applies');
+  assert.ok(free.includes('11:30'));
   assert.equal(book(gas, L('2026-11-05', '10:30')).error, 'slot_taken');
   const day = gas.post({ action: 'admin_overview', s }).days.find(d => d.date === '2026-11-05');
   assert.deepEqual(day.bookings.map(b => [b.id, b.time, b.end, b.name, b.service, b.phone, b.comment, b.manual, b.pending]),
-    [[r.event.id, '10:00', '11:00', 'Mari', 'Näopuhastus', '+37255551234', 'sõbranna', true, false]]);
+    [[r.event.id, '10:00', '11:15', 'Mari', 'Näopuhastus', '+37255551234', 'sõbranna', true, false]]);
   assert.deepEqual(day.other, []);
   for (const at of [L('2026-11-03', '10:00'), L('2026-11-05', '08:30'), L('2026-11-05', '09:30')]) {
     gas.ctx.nowMs = () => at;
@@ -342,14 +342,14 @@ test('without a service she gives the duration; name and phone are optional; clo
 test('overlaps and gaps under 15 minutes are reported; saved only when she insists', () => {
   const gas = setup();
   const s = session(gas);
-  assert.equal(book(gas, L('2026-11-05', '10:00')).ok, true); // online booking 10:00-11:00
+  assert.equal(book(gas, L('2026-11-05', '10:00')).ok, true); // online booking 10:00-11:15
   const add = extra => gas.post(Object.assign({ action: 'admin_add_event', s, date: '2026-11-05', durationMin: 30 }, extra));
-  const r = add({ time: '11:05', name: 'Kati' });
+  const r = add({ time: '11:20', name: 'Kati' });
   assert.equal(r.error, 'overlap');
-  assert.deepEqual(r.conflicts, [{ date: '2026-11-05', time: '10:00', end: '11:00', summary: 'OOTAB KINNITUST · Mari Maasikas · Näopuhastus' }]);
+  assert.deepEqual(r.conflicts, [{ date: '2026-11-05', time: '10:00', end: '11:15', summary: 'OOTAB KINNITUST · Mari Maasikas · Näopuhastus' }]);
   assert.equal(gas.calendar.api.Events.list('primary', {}).items.length, 1, 'nothing saved');
-  assert.equal(add({ time: '11:05', name: 'Kati', force: true }).ok, true);
-  assert.equal(add({ time: '11:50' }).ok, true, 'exactly 15 minutes after is fine');
+  assert.equal(add({ time: '11:20', name: 'Kati', force: true }).ok, true);
+  assert.equal(add({ time: '12:05' }).ok, true, 'exactly 15 minutes after is fine');
   gas.addEvent({ summary: 'Puhkus', start: { date: '2026-11-06' }, end: { date: '2026-11-07' } });
   const allDay = gas.post({ action: 'admin_add_event', s, date: '2026-11-06', time: '10:00', durationMin: 30 });
   assert.deepEqual(allDay.conflicts, [{ date: '2026-11-06', time: '', end: '', summary: 'Puhkus' }]);
