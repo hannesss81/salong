@@ -202,8 +202,8 @@ function createGas(options) {
   const ctx = vm.createContext(sandbox);
   const files = fs.readdirSync(GAS_DIR).filter(f => f.endsWith('.js')).sort();
   files.forEach(f => vm.runInContext(fs.readFileSync(path.join(GAS_DIR, f), 'utf8'), ctx, { filename: f }));
-  // Local fakes model an open salon unless a test explicitly exercises pre-launch.
-  vm.runInContext('Object.assign(CONFIG, ' + JSON.stringify(Object.assign({ PUBLIC_BOOKING_OPEN: true }, options.config)) + ')', ctx);
+  // Use the shipped settings unless a test or preview explicitly overrides them.
+  vm.runInContext('Object.assign(CONFIG, ' + JSON.stringify(options.config || {}) + ')', ctx);
 
   function parse(out) { return JSON.parse(out.getContent()); }
   return {

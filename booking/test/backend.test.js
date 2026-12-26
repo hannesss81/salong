@@ -12,6 +12,7 @@ const iso = ms => new Date(ms).toISOString();
 // These tests were written for fixed hours and instant booking; admin.test.js covers the real defaults.
 const PINNED = {
   OWNER_EMAIL: 'ilvi.test@example.com',
+  ONLINE_FROM_DATE: '', // historical fixtures predate public launch
   WEEKLY_HOURS: { 1: [['10:00', '18:00']], 2: [['10:00', '18:00']], 3: [['10:00', '18:00']], 4: [['10:00', '18:00']], 5: [['10:00', '18:00']], 6: [['10:00', '15:00']] },
   REQUIRE_APPROVAL: false,
   HORIZON_DAYS: 60,
@@ -39,6 +40,28 @@ function tokenFromMail(gas, bookingId) {
   }
   throw new Error('no cancel link for ' + bookingId);
 }
+
+test('launch: guests can request February visits, never December or January, even with an open override', () => {
+  const gas = createGas({ quiet: true, config: { OWNER_EMAIL: PINNED.OWNER_EMAIL } });
+  gas.ctx.nowMs = () => L('2026-12-26', '19:04');
+  gas.ctx.saveSchedule_({ days: { '2027-01-31': [['10:00', '14:00']], '2027-02-02': [] } });
+  const av = gas.get({ action: 'availability' });
+  assert.equal(av.ok, true);
+  assert.equal(av.requiresApproval, true);
+  assert.equal(av.notBeforeMs - av.generatedMs, 3 * 3600000);
+  assert.equal(av.horizonEndMs, L('2027-02-20', '00:00'));
+  assert.equal(av.windows[0][0], L('2027-02-01', '09:30'));
+  assert.ok(av.windows.every(([start]) => start >= L('2027-02-01', '00:00') && S.localParts(start).date !== '2027-02-02'));
+  for (const date of ['2026-12-28', '2027-01-04', '2027-01-31', '2027-02-02']) {
+    assert.equal(book(gas, L(date, '10:00')).error, 'slot_taken', date);
+  }
+  assert.equal(gas.outbox.length, 0);
+  assert.equal(gas.calendar.api.Events.list('primary', {}).items.length, 0);
+  const r = book(gas, L('2027-02-01', '09:30'));
+  assert.equal(r.booking.status, 'pending');
+  assert.equal(gas.outbox.length, 2);
+  assert.ok(gas.outbox.some(m => m.to === PINNED.OWNER_EMAIL && m.subject.startsWith('Kinnita:')));
+});
 
 test('availability: windows follow weekly hours, skip Sundays and public holidays', () => {
   const gas = setup();

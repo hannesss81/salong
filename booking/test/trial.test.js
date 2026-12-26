@@ -9,7 +9,7 @@ const trial = 'example-only-trial-invitation-1234';
 const digest = createHash('sha256').update(trial).digest('base64url');
 const body = {action:'book',serviceIds:['naopuhastus','kulmude-korrigeerimine'], startMs:start,
   email:'sample@example.com',phone:'55551234',name:'Mari Maasikas',comment:'no notes in cancellation records',trial};
-function setup(){const g=createGas({quiet:true,config:{PUBLIC_BOOKING_OPEN:false,TRIAL_INVITE_HASH:digest,OWNER_EMAIL:'owner@example.com'}});g.ctx.nowMs=()=>now;return g;}
+function setup(){const g=createGas({quiet:true,config:{PUBLIC_BOOKING_OPEN:false,ONLINE_FROM_DATE:'',TRIAL_INVITE_HASH:digest,OWNER_EMAIL:'owner@example.com'}});g.ctx.nowMs=()=>now;return g;}
 function login(g){g.post({action:'admin_login_request'});const msg=g.outbox.at(-1); const token=decodeURIComponent(msg.htmlBody.match(/#login=([^"&<]+)/)[1]); return g.post({action:'admin_session',login:token}).session;}
 test('trial invite admits a real request, not management; bare URL stays closed',()=>{
  const g=setup();assert.equal(g.get({action:'availability'}).error,'booking_closed');

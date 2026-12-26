@@ -31,10 +31,15 @@ function closedDates_(fromDate, days) {
 
 function windowsFor_(fromDate, days) {
   var schedule = getSchedule_();
-  return PargiSlots.buildWindows({
+  var windows = PargiSlots.buildWindows({
     fromDate: fromDate, days: days, weekly: schedule.weekly, overrides: schedule.days,
     closedDates: closedDates_(fromDate, days),
   });
+  // Both public availability and the final booking check use these windows.
+  // Keep Ilvi's admin calendar and the rolling notice period independent of launch.
+  if (!CONFIG.ONLINE_FROM_DATE || fromDate >= CONFIG.ONLINE_FROM_DATE) return windows;
+  var firstVisit = PargiSlots.localToUtc(CONFIG.ONLINE_FROM_DATE, '00:00');
+  return windows.filter(function (w) { return w[0] >= firstVisit; });
 }
 
 /** Busy interval of one calendar event, or null when it does not block time. */
@@ -94,7 +99,7 @@ function clipBusy_(busy, windows, bufferMs) {
 }
 
 function availabilityCacheKey_(fromDate) {
-  return 'avail:v1:' + fromDate;
+  return 'avail:v2:' + (CONFIG.ONLINE_FROM_DATE || '') + ':' + fromDate;
 }
 
 function invalidateAvailability_() {

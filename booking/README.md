@@ -33,7 +33,11 @@ booking/
   test/              node:test suites
 ```
 
-## Invitation-only live trial (2026-11-24)
+## Public bookings (2026-12-26)
+
+Customers can request visits without an invitation. `ONLINE_FROM_DATE` is the first allowed visit date in Tallinn (2027-02-01), not the day the website opens. `windowsFor_` enforces it for both availability and submission. It does not change Ilvi's schedule, existing visits, manual entries or the rolling 56-day horizon. Every request still needs her approval.
+
+## Previous invitation-only live trial (2026-11-24, superseded)
 
 The real customer trial opens `/broneeri/#proov=…` and uses the production calendar and mail. The plain `/broneeri/` and homepage stay in their closed state. The customer invitation allows availability and requests only; it cannot open management. Ilvi signs in at `/broneeri/haldus/`, where **Ava kliendivaade** also gives her a working customer link. The repository contains only the digest, not the distributed invitation; rotate or clear `TRIAL_INVITE_HASH` and redeploy to replace/revoke trial links. The self-contained phone/desktop customer preview lives in `artifacts/pargi-client-review-2026-11-24/proovibroneering.html` in the workspace. It uses the client page and booking/mail logic with a fictional calendar and in-memory inbox; there is no network transport or persistence. Rebuild it from the workspace with `python3 projects/pargi-ilustuudio/tools/build-client-preview.py artifacts/pargi-client-review-2026-11-24/proovibroneering.html`.
 

@@ -323,7 +323,8 @@
     var today = S.localParts(Date.now()).date;
     var lastDay = S.localParts(state.availability.horizonEndMs - 1).date;
     $('cal-month').textContent = MONTHS[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4);
-    $('cal-prev').disabled = ym <= today.slice(0, 7);
+    // Do not offer empty months before the first available day (including pre-launch dates).
+    $('cal-prev').disabled = ym <= Object.keys(state.byDay)[0].slice(0, 7);
     $('cal-next').disabled = ym >= lastDay.slice(0, 7);
     var grid = $('cal-grid');
     grid.innerHTML = '';

@@ -10,7 +10,7 @@ const L = (date, hhmm) => S.localToUtc(date, hhmm);
 const iso = ms => new Date(ms).toISOString();
 
 function setup(config) {
-  const gas = createGas({ quiet: true, config: Object.assign({ OWNER_EMAIL: OWNER }, config) });
+  const gas = createGas({ quiet: true, config: Object.assign({ OWNER_EMAIL: OWNER, ONLINE_FROM_DATE: '' }, config) });
   gas.ctx.nowMs = () => NOW;
   return gas;
 }

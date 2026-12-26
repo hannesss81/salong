@@ -36,8 +36,9 @@ var CONFIG = {
   STEP_MIN: 15,                    // start times on the quarter hour
   MIN_NOTICE_MIN: 180,             // earliest booking: 3 h from now
   HORIZON_DAYS: 56,                // how far ahead customers can book (rolling 8 weeks)
-  PUBLIC_BOOKING_OPEN: false,      // pre-launch: admin work and cancellation still work
-  TRIAL_INVITE_HASH: 'AFLzfo2FmqPpIlxkU8RTk9DwcId8y_BEQNLexp4yyjA', // SHA-256 of the customer trial invitation; empty disables trials
+  PUBLIC_BOOKING_OPEN: true,       // public requests, not automatic confirmations
+  ONLINE_FROM_DATE: '2027-02-01',  // earliest online visit in Tallinn; manual entries unaffected
+  TRIAL_INVITE_HASH: '',           // private trial retired
   REQUIRE_APPROVAL: true,          // every online visit needs Ilvi’s personal confirmation
   REQUEST_EXPIRE_BEFORE_MIN: 120,  // unanswered requests are withdrawn this long before the start
   PENDING_COLOR_ID: '5',           // Google Calendar colour of unconfirmed requests (5 = Banana)

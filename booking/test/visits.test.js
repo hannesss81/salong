@@ -5,7 +5,7 @@ const S = require('../../broneeri/slots');
 const now = S.localToUtc('2026-11-02', '08:00');
 const at = time => S.localToUtc('2026-11-26', time);
 const ids = ['naopuhastus', 'kulmude-korrigeerimine'];
-function setup() { const g = createGas({quiet: true, config:{OWNER_EMAIL:'owner@example.com'}}); g.ctx.nowMs = () => now; return g; }
+function setup() { const g = createGas({quiet: true, config:{OWNER_EMAIL:'owner@example.com',ONLINE_FROM_DATE:''}}); g.ctx.nowMs = () => now; return g; }
 function submit(g, time, extra) { return g.post(Object.assign({action:'book', serviceIds:ids, startMs:at(time), name:'Mari Maasikas', phone:'55551234', email:'client@example.com'},extra)); }
 test('pre-launch backend accepts no customer requests or mail, even if the public page is stale', () => {
   const gas=createGas({quiet:true,config:{PUBLIC_BOOKING_OPEN:false}}); gas.ctx.nowMs=()=>now;
