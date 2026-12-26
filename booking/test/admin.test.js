@@ -50,14 +50,14 @@ const daySet = av => new Set(av.windows.map(w => S.localParts(w[0]).date));
 
 // ---------- default hours ----------
 
-test('default hours: Mon, Tue, Thu, Fri 9:30-20:00; Wed, Sat, Sun closed; 8 weeks ahead', () => {
+test('default hours: Mon, Tue, Thu, Fri 9:30-20:00; Wed, Sat, Sun closed; 12 weeks ahead', () => {
   const gas = setup();
   const av = gas.get({ action: 'availability' });
   const days = daySet(av);
   ['2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06'].forEach(d => assert.ok(days.has(d), d));
   ['2026-11-04', '2026-11-07', '2026-11-08'].forEach(d => assert.ok(!days.has(d), d));
   assert.deepEqual(av.windows[0], [L('2026-11-02', '09:30'), L('2026-11-02', '20:00')]);
-  assert.equal(av.horizonEndMs, L(S.addDays('2026-11-02', 56), '00:00'));
+  assert.equal(av.horizonEndMs, L(S.addDays('2026-11-02', 84), '00:00'));
   assert.equal(av.requiresApproval, true);
   assert.equal(av.approvalBeforeMs, av.horizonEndMs, 'old clients see all starts as requests');
   const mon = S.computeSlots({ windows: av.windows, busy: [], durationMin: 60, bufferMin: 15, stepMin: 15, notBeforeMs: av.notBeforeMs })
@@ -156,7 +156,7 @@ test('weekly default hours can be changed', () => {
   assert.equal(gas.post({ action: 'admin_set_weekly', s, weekly: { 9: [] } }).error, 'invalid');
 });
 
-test('overview lists bookings, her own events and all-day blocks for 8 weeks', () => {
+test('overview lists bookings, her own events and all-day blocks for 12 weeks', () => {
   const gas = setup();
   const s = session(gas);
   assert.equal(book(gas, L('2026-11-05', '10:00')).ok, true);
@@ -164,7 +164,8 @@ test('overview lists bookings, her own events and all-day blocks for 8 weeks', (
   gas.addEvent({ summary: 'Puhkus', start: { date: '2026-11-06' }, end: { date: '2026-11-07' } });
   gas.addEvent({ summary: 'Sünnipäev', eventType: 'birthday', start: { date: '2026-11-05' }, end: { date: '2026-11-06' } });
   const ov = gas.post({ action: 'admin_overview', s });
-  assert.equal(ov.days.length, 56);
+  assert.equal(ov.days.length, 84);
+  assert.equal(ov.days.at(-1).date, '2027-01-24');
   assert.equal(ov.days[0].date, '2026-11-02');
   const thu = ov.days.find(d => d.date === '2026-11-05');
   assert.equal(thu.bookings.length, 1);
@@ -371,7 +372,7 @@ test('her own appointments are validated and need a session', () => {
   ];
   bad.forEach(b => assert.equal(gas.post(Object.assign({ action: 'admin_add_event', s }, b)).error, 'invalid', JSON.stringify(b)));
   assert.equal(gas.post({ action: 'admin_add_event', date: '2026-11-05', time: '10:00', durationMin: 30 }).error, 'unauthorized');
-  assert.equal(gas.post({ action: 'admin_add_event', s, date: '2027-01-15', time: '10:00', durationMin: 30 }).ok, true, 'beyond 8 weeks is fine');
+  assert.equal(gas.post({ action: 'admin_add_event', s, date: '2027-02-15', time: '10:00', durationMin: 30 }).ok, true, 'beyond 12 weeks is fine');
   assert.equal(gas.calendar.api.Events.list('primary', {}).items.length, 1);
 });
 

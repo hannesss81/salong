@@ -300,16 +300,15 @@
       $('calendar').hidden = true;
       $('times').innerHTML = '';
       $('times').appendChild(el('p', { class: 'bk-empty' }, [
-        'Järgmise kahe kuu jooksul sellele valikule vabu aegu ei ole. Palun helista ',
+        'Järgmise 12 nädala jooksul sellele valikule vabu aegu ei ole. Palun helista ',
         el('a', { href: 'tel:+37255697525', text: PHONE }), ', küll leiame aja.',
       ]));
       area.className = '';
       return;
     }
-    if (!state.date || !byDay[state.date]) state.date = days[0];
-    if (!state.month) state.month = state.date.slice(0, 7);
+    var firstMonth = days[0].slice(0, 7);
+    if (!state.month || state.month < firstMonth) state.month = firstMonth;
     renderCalendar();
-    renderTimes();
   }
 
   function monthShift(ym, n) {
@@ -318,13 +317,19 @@
     return y + '-' + (m < 9 ? '0' : '') + (m + 1);
   }
 
-  function renderCalendar() {
+  function renderCalendar(scrollToTimes) {
     var ym = state.month;
+    // groupByDay returns chronologically ordered keys. Keep a chosen day only
+    // while it is still available in the month the customer is looking at.
+    var days = Object.keys(state.byDay);
+    if (!state.date || state.date.slice(0, 7) !== ym || !state.byDay[state.date]) {
+      state.date = days.find(function (d) { return d.slice(0, 7) === ym; }) || null;
+    }
     var today = S.localParts(Date.now()).date;
     var lastDay = S.localParts(state.availability.horizonEndMs - 1).date;
     $('cal-month').textContent = MONTHS[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4);
     // Do not offer empty months before the first available day (including pre-launch dates).
-    $('cal-prev').disabled = ym <= Object.keys(state.byDay)[0].slice(0, 7);
+    $('cal-prev').disabled = ym <= days[0].slice(0, 7);
     $('cal-next').disabled = ym >= lastDay.slice(0, 7);
     var grid = $('cal-grid');
     grid.innerHTML = '';
@@ -341,18 +346,23 @@
       var cls = 'bk-day' + (n ? ' has-slots' : '') + (d === state.date ? ' is-selected' : '') + (d === today ? ' is-today' : '');
       var cell = n
         ? el('button', { type: 'button', class: cls, 'aria-label': label, 'aria-pressed': d === state.date ? 'true' : 'false',
-          onclick: (function (day) { return function () { state.date = day; renderCalendar(); renderTimes(true); }; })(d) },
+          onclick: (function (day) { return function () { state.date = day; renderCalendar(true); }; })(d) },
           [String(Number(d.slice(8)))])
         : el('span', { class: cls, 'aria-hidden': 'true' }, [String(Number(d.slice(8)))]);
       row.appendChild(el('span', { class: 'bk-cell' }, [cell]));
       if (row.children.length === 7) { grid.appendChild(row); row = el('div', { class: 'bk-cal-row' }); }
     }
     if (row.children.length) grid.appendChild(row);
+    renderTimes(scrollToTimes);
   }
 
   function renderTimes(scroll) {
     var box = $('times');
     box.innerHTML = '';
+    if (!state.date) {
+      box.appendChild(el('p', { class: 'bk-empty', text: 'Sel kuul pole valitud teenustele vabu aegu.' }));
+      return;
+    }
     var slots = state.byDay[state.date] || [];
     var rel = relativeDay(state.date);
     box.appendChild(el('h3', { text: (rel ? rel.charAt(0).toUpperCase() + rel.slice(1) + ', ' : '') + dayLabel(state.date) }));
@@ -378,8 +388,14 @@
   }
 
 
-  $('cal-prev').addEventListener('click', function () { state.month = monthShift(state.month, -1); renderCalendar(); });
-  $('cal-next').addEventListener('click', function () { state.month = monthShift(state.month, 1); renderCalendar(); });
+  function changeMonth(offset) {
+    state.month = monthShift(state.month, offset);
+    state.startMs = null;
+    state.requestId = null;
+    renderCalendar();
+  }
+  $('cal-prev').addEventListener('click', function () { changeMonth(-1); });
+  $('cal-next').addEventListener('click', function () { changeMonth(1); });
 
   // ---------- step 3: details ----------
 

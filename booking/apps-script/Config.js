@@ -35,7 +35,7 @@ var CONFIG = {
   BUFFER_MIN: 15,                  // free time kept before and after every event
   STEP_MIN: 15,                    // start times on the quarter hour
   MIN_NOTICE_MIN: 180,             // earliest booking: 3 h from now
-  HORIZON_DAYS: 56,                // how far ahead customers can book (rolling 8 weeks)
+  HORIZON_DAYS: 84,                // rolling 12 weeks, including today in Tallinn
   PUBLIC_BOOKING_OPEN: true,       // public requests, not automatic confirmations
   ONLINE_FROM_DATE: '2027-02-01',  // earliest online visit in Tallinn; manual entries unaffected
   TRIAL_INVITE_HASH: '',           // private trial retired

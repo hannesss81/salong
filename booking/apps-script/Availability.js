@@ -99,7 +99,7 @@ function clipBusy_(busy, windows, bufferMs) {
 }
 
 function availabilityCacheKey_(fromDate) {
-  return 'avail:v2:' + (CONFIG.ONLINE_FROM_DATE || '') + ':' + fromDate;
+  return 'avail:v2:' + CONFIG.HORIZON_DAYS + ':' + (CONFIG.ONLINE_FROM_DATE || '') + ':' + fromDate;
 }
 
 function invalidateAvailability_() {

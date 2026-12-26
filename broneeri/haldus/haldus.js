@@ -519,7 +519,7 @@
     var day = dayByDate(date);
     var title = WD_LONG[isoDow(date)] + ', ' + dateLong(date);
     if (!day) {
-      box.appendChild(el('p', { class: 'adm-muted', text: title + ': kaugemal kui 8 nädalat, siin seda päeva ei näe.' }));
+      box.appendChild(el('p', { class: 'adm-muted', text: title + ': see päev jääb 12 nädala vaatest välja.' }));
       return;
     }
     var hours = day.allDay.length ? 'veebis kinni (' + day.allDay.join(', ') + ')' : day.ranges.length ? 'veebis avatud ' + rangesText(day.ranges) : 'veebis suletud';

@@ -35,7 +35,7 @@ booking/
 
 ## Public bookings (2026-12-26)
 
-Customers can request visits without an invitation. `ONLINE_FROM_DATE` is the first allowed visit date in Tallinn (2027-02-01), not the day the website opens. `windowsFor_` enforces it for both availability and submission. It does not change Ilvi's schedule, existing visits, manual entries or the rolling 56-day horizon. Every request still needs her approval.
+Customers can request visits without an invitation. `ONLINE_FROM_DATE` is the first allowed visit date in Tallinn (2027-02-01), not the day the website opens. `windowsFor_` enforces it for both availability and submission. It does not change Ilvi's schedule, existing visits, manual entries or the rolling 84-day horizon (today in Tallinn and the next 83 days). Every request still needs her approval.
 
 ## Previous invitation-only live trial (2026-11-24, superseded)
 
@@ -44,7 +44,7 @@ The real customer trial opens `/broneeri/#proov=…` and uses the production cal
 ## How it works
 
 - Hours: by default Mon, Tue, Thu, Fri 9:30-20:00 (the last client finishes by 20:00);
-  Wednesday, Saturday and Sunday closed; public holidays closed. Customers see 8 weeks ahead,
+  Wednesday, Saturday and Sunday closed; public holidays closed. Customers and Ilvi see 12 weeks ahead,
   rolling. On the admin page Ilvi switches single days open or closed, sets a day's hours,
   closes a date range (vacation) or changes the default week. A day's setting beats the
   default and the holiday rule. Stored in Script Properties (`SCHEDULE`); past days are pruned.
@@ -146,7 +146,7 @@ hourly trigger created, e-mail quota left today: 100.`
 
 - `WEEKLY_HOURS` (defaults until she changes them on the admin page), `OPEN_DAY_DEFAULT`.
 - `MIN_NOTICE_MIN` (3 h), `CANCEL_DEADLINE_HOURS` (24, confirmed on 2026-11-24),
-  `HORIZON_DAYS` (56), `REQUIRE_APPROVAL` (true), `REQUEST_EXPIRE_BEFORE_MIN` (120).
+  `HORIZON_DAYS` (84), `REQUIRE_APPROVAL` (true), `REQUEST_EXPIRE_BEFORE_MIN` (120).
 - `CLOSED_ON_PUBLIC_HOLIDAYS` (true), `ALL_DAY_EVENTS_BLOCK` (true): an all-day event she adds
   (e.g. "Puhkus") closes the day.
 

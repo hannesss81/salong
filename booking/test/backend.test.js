@@ -49,7 +49,7 @@ test('launch: guests can request February visits, never December or January, eve
   assert.equal(av.ok, true);
   assert.equal(av.requiresApproval, true);
   assert.equal(av.notBeforeMs - av.generatedMs, 3 * 3600000);
-  assert.equal(av.horizonEndMs, L('2027-02-20', '00:00'));
+  assert.equal(av.horizonEndMs, L('2027-03-20', '00:00'));
   assert.equal(av.windows[0][0], L('2027-02-01', '09:30'));
   assert.ok(av.windows.every(([start]) => start >= L('2027-02-01', '00:00') && S.localParts(start).date !== '2027-02-02'));
   for (const date of ['2026-12-28', '2027-01-04', '2027-01-31', '2027-02-02']) {
@@ -61,6 +61,20 @@ test('launch: guests can request February visits, never December or January, eve
   assert.equal(r.booking.status, 'pending');
   assert.equal(gas.outbox.length, 2);
   assert.ok(gas.outbox.some(m => m.to === PINNED.OWNER_EMAIL && m.subject.startsWith('Kinnita:')));
+});
+
+test('12-week window includes day 84; day 85 opens at the next Tallinn midnight', () => {
+  const gas = createGas({ quiet: true, config: { OWNER_EMAIL: PINNED.OWNER_EMAIL } });
+  gas.ctx.nowMs = () => L('2026-12-26', '23:59');
+  gas.ctx.saveSchedule_({ days: { '2027-03-20': [['10:00', '14:00']] } });
+  const last = L('2027-03-19', '09:30'), next = L('2027-03-20', '10:00');
+  const av = gas.get({action: 'availability'});
+  assert.equal(av.windows.at(-1)[0], last);
+  assert.equal(book(gas, next).error, 'slot_taken');
+  assert.equal(book(gas, last).booking.status, 'pending');
+  gas.ctx.nowMs = () => L('2026-12-27', '00:00');
+  assert.equal(gas.get({action: 'availability'}).windows.at(-1)[0], next);
+  assert.equal(book(gas, next).booking.status, 'pending');
 });
 
 test('availability: windows follow weekly hours, skip Sundays and public holidays', () => {
