@@ -1,6 +1,6 @@
 /**
  * Opening hours as Ilvi sets them on the admin page. Stored in Script Properties as
- * SCHEDULE = { weekly: {isoDow: ranges} | null, days: {'YYYY-MM-DD': ranges} }, where a day's
+ * SCHEDULE = { version: 2, weekly: {isoDow: ranges} | null, days: {'YYYY-MM-DD': ranges} }, where a day's
  * ranges replace the weekly default for that date and an empty list closes it.
  */
 
@@ -8,6 +8,20 @@
 function getStoredSchedule_() {
   var raw = PropertiesService.getScriptProperties().getProperty('SCHEDULE');
   var stored = raw ? JSON.parse(raw) : {};
+  // Upgrade the original full-day setting and the launch-day exception in memory.
+  // Only a normal admin save persists v2, so later custom hours always win.
+  if (raw && !stored.version) {
+    [stored.weekly, stored.days].forEach(function (entries) {
+      Object.keys(entries || {}).forEach(function (key) {
+        var ranges = entries[key];
+        if (ranges.length !== 1 || ranges[0][0] !== '09:30') return;
+        var end = ranges[0][1];
+        if (end === '20:00' || (key === '2027-02-01' && end === '19:00')) {
+          entries[key] = CONFIG.OPEN_DAY_DEFAULT;
+        }
+      });
+    });
+  }
   return { weekly: stored.weekly || null, days: stored.days || {} };
 }
 
@@ -23,7 +37,7 @@ function saveSchedule_(schedule) {
   Object.keys(schedule.days || {}).sort().forEach(function (d) {
     if (d >= today) days[d] = schedule.days[d]; // past days are dropped to stay well under 9 KB
   });
-  PropertiesService.getScriptProperties().setProperty('SCHEDULE', JSON.stringify({ weekly: schedule.weekly, days: days }));
+  PropertiesService.getScriptProperties().setProperty('SCHEDULE', JSON.stringify({ version: 2, weekly: schedule.weekly, days: days }));
   invalidateAvailability_();
 }
 

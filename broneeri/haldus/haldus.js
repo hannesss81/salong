@@ -10,10 +10,6 @@
   var WD = ['', 'E', 'T', 'K', 'N', 'R', 'L', 'P'];
   var WD_LONG = ['', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', 'Laupäev', 'Pühapäev'];
   var MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
-  var PRESETS = [
-    { label: 'Hommik', ranges: [['09:30', '14:00']] },
-    { label: 'Pärastlõuna', ranges: [['14:00', '20:00']] },
-  ];
 
   var state = { session: null, data: null, loadedAt: 0, expanded: {} };
 
@@ -328,7 +324,8 @@
   }
 
   function hoursEditor(ranges, onSave, extraButtons) {
-    var r = ranges[0] || ['09:30', '20:00'];
+    var fullDay = state.data.openDefault[0];
+    var r = ranges[0] || fullDay;
     var from = el('select', { 'aria-label': 'Algus' });
     var to = el('select', { 'aria-label': 'Lõpp' });
     timeOptions(from, r[0]);
@@ -337,7 +334,11 @@
       el('div', { class: 'adm-hours-row' }, [el('label', {}, ['Algus ', from]), el('label', {}, ['Viimane klient lõpetab ', to])]),
     ]);
     var chips = el('div', { class: 'adm-chips' });
-    PRESETS.concat([{ label: 'Terve päev', ranges: state.data.openDefault }]).forEach(function (p) {
+    [
+      { label: 'Hommik', ranges: [[fullDay[0], '14:00']] },
+      { label: 'Pärastlõuna', ranges: [['14:00', fullDay[1]]] },
+      { label: 'Terve päev', ranges: state.data.openDefault },
+    ].forEach(function (p) {
       chips.appendChild(el('button', { type: 'button', class: 'adm-chip', text: p.label + ' ' + rangesText(p.ranges),
         onclick: function () { from.value = p.ranges[0][0]; to.value = p.ranges[0][1]; } }));
     });

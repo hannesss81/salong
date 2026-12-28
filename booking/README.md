@@ -43,7 +43,7 @@ The real customer trial opens `/broneeri/#proov=…` and uses the production cal
 
 ## How it works
 
-- Hours: by default Mon, Tue, Thu, Fri 9:30-20:00 (the last client finishes by 20:00);
+- Hours: by default Mon, Tue, Thu, Fri 10:00-19:00 (last client finishes by 19:00). Newly opened days also default to 10:00-19:00. Ilvi can explicitly set longer or shorter working hours;
   Wednesday, Saturday and Sunday closed; public holidays closed. Customers and Ilvi see 12 weeks ahead,
   rolling. On the admin page Ilvi switches single days open or closed, sets a day's hours,
   closes a date range (vacation) or changes the default week. A day's setting beats the

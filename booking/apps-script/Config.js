@@ -2,6 +2,7 @@
  * Pargi Ilustuudio booking backend: settings.
  * Edit here, then push with clasp (see booking/README.md). Times are Europe/Tallinn.
  */
+var FULL_WORKDAY_ = [['10:00', '19:00']];
 var CONFIG = {
   SALON_NAME: 'Pargi Ilustuudio',
   OWNER_NAME: 'Ilvi Metssalu',
@@ -22,12 +23,12 @@ var CONFIG = {
   // by the end time. Wednesday and Saturday are closed unless Ilvi opens them on the admin page,
   // which can also change these defaults (stored in Script Properties, overriding this).
   WEEKLY_HOURS: {
-    1: [['09:30', '20:00']],
-    2: [['09:30', '20:00']],
-    4: [['09:30', '20:00']],
-    5: [['09:30', '20:00']],
+    1: FULL_WORKDAY_,
+    2: FULL_WORKDAY_,
+    4: FULL_WORKDAY_,
+    5: FULL_WORKDAY_,
   },
-  OPEN_DAY_DEFAULT: [['09:30', '20:00']], // hours used when she opens a normally closed day
+  OPEN_DAY_DEFAULT: FULL_WORKDAY_, // hours used when she opens a normally closed day
   CLOSED_ON_PUBLIC_HOLIDAYS: true,
   CLOSED_DATES: [],                // extra days off, 'YYYY-MM-DD' (an all-day calendar event works too)
   ALL_DAY_EVENTS_BLOCK: true,      // any all-day event in her calendar closes that day

@@ -50,20 +50,46 @@ const daySet = av => new Set(av.windows.map(w => S.localParts(w[0]).date));
 
 // ---------- default hours ----------
 
-test('default hours: Mon, Tue, Thu, Fri 9:30-20:00; Wed, Sat, Sun closed; 12 weeks ahead', () => {
+test('default hours: Mon, Tue, Thu, Fri 10:00-19:00; Wed, Sat, Sun closed; 12 weeks ahead', () => {
   const gas = setup();
   const av = gas.get({ action: 'availability' });
   const days = daySet(av);
   ['2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06'].forEach(d => assert.ok(days.has(d), d));
   ['2026-11-04', '2026-11-07', '2026-11-08'].forEach(d => assert.ok(!days.has(d), d));
-  assert.deepEqual(av.windows[0], [L('2026-11-02', '09:30'), L('2026-11-02', '20:00')]);
+  assert.deepEqual(av.windows[0], [L('2026-11-02', '10:00'), L('2026-11-02', '19:00')]);
+  assert.deepEqual(gas.post({ action: 'admin_overview', s: session(gas) }).openDefault, [['10:00', '19:00']]);
   assert.equal(av.horizonEndMs, L(S.addDays('2026-11-02', 84), '00:00'));
   assert.equal(av.requiresApproval, true);
   assert.equal(av.approvalBeforeMs, av.horizonEndMs, 'old clients see all starts as requests');
   const mon = S.computeSlots({ windows: av.windows, busy: [], durationMin: 60, bufferMin: 15, stepMin: 15, notBeforeMs: av.notBeforeMs })
     .filter(ms => S.localParts(ms).date === '2026-11-09').map(ms => S.localParts(ms).time);
-  assert.equal(mon[0], '09:30');
-  assert.equal(mon[mon.length - 1], '19:00', 'last client ends by 20:00');
+  assert.equal(mon[0], '10:00');
+  assert.equal(mon[mon.length - 1], '18:00', 'last client ends by 19:00');
+});
+
+test('legacy full days including 1 February follow 10–19; closed days, short shifts and new exceptions survive', () => {
+  const gas = setup({ ONLINE_FROM_DATE: '2027-02-01' });
+  gas.ctx.nowMs = () => L('2026-12-28', '19:21');
+  const old = JSON.stringify({ weekly: { 1: [['09:30','20:00']], 2: [['09:30','20:00']] }, days: {
+    '2027-01-04': [], '2027-02-01': [['09:30','19:00']], '2027-02-04': [],
+    '2027-02-05': [['12:00','15:00']], '2027-02-06': [['09:30','20:00']]
+  }});
+  gas.props.set('SCHEDULE', old);
+  const s = session(gas);
+  const overview = () => gas.post({action:'admin_overview', s});
+  const ov = overview();
+  const day = d => ov.days.find(x => x.date === d).ranges;
+  for (const date of ['2027-02-01', '2027-02-02', '2027-02-06']) assert.deepEqual(day(date), [['10:00','19:00']]);
+  for (const date of ['2027-01-04','2027-02-03','2027-02-04']) assert.deepEqual(day(date), []);
+  assert.deepEqual(day('2027-02-05'), [['12:00','15:00']]);
+  assert.equal(gas.props.get('SCHEDULE'), old, 'reading the schedule never writes it');
+  const windows = () => gas.get({action:'availability'}).windows;
+  assert.deepEqual(windows()[0], [L('2027-02-01','10:00'), L('2027-02-01','19:00')]);
+  assert.equal(gas.post({action:'admin_set_days', s, dates:['2027-02-01'], ranges:[['09:30','19:00']]}).ok, true);
+  assert.equal(gas.post({action:'admin_set_days', s, dates:['2027-02-02'], ranges:[['09:30','20:00']]}).ok, true);
+  assert.deepEqual(windows()[0], [L('2027-02-01','09:30'), L('2027-02-01','19:00')]);
+  assert.deepEqual(windows()[1], [L('2027-02-02','09:30'), L('2027-02-02','20:00')]);
+  assert.deepEqual(overview().weekly['1'], [['10:00','19:00']]);
 });
 
 // ---------- login ----------
